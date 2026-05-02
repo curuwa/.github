@@ -1,0 +1,44 @@
+name: Bug report
+description: Something is broken
+labels: ["bug", "triage"]
+body:
+  - type: input
+    id: summary
+    attributes:
+      label: Summary
+      placeholder: One-sentence description
+    validations: { required: true }
+  - type: textarea
+    id: repro
+    attributes:
+      label: Repro steps
+      placeholder: |
+        1. ...
+        2. ...
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual
+    validations: { required: true }
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - SEV1 — outage / data loss
+        - SEV2 — major broken flow
+        - SEV3 — degraded UX
+        - SEV4 — cosmetic
+    validations: { required: true }
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: dev / staging / prod
+  - type: textarea
+    id: phi-impact
+    attributes:
+      label: PHI / privacy impact
+      description: If any user data could be exposed, describe. If none, write "None".
+    validations: { required: true }

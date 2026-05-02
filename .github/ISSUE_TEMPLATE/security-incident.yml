@@ -1,0 +1,45 @@
+name: Security incident
+description: Suspected or confirmed security incident — secret leak, intrusion, data exposure
+labels: ["security", "incident", "p0"]
+body:
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - SEV1 — confirmed data exposure or active intrusion
+        - SEV2 — suspected exposure / awaiting confirmation
+        - SEV3 — secret leak in code, no exploitation observed
+        - SEV4 — informational (low-risk finding)
+    validations: { required: true }
+  - type: input
+    id: detected
+    attributes:
+      label: Detected at (UTC)
+      placeholder: 2026-05-01T18:30Z
+    validations: { required: true }
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+    validations: { required: true }
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope — what data / systems / users may be affected
+    validations: { required: true }
+  - type: textarea
+    id: containment
+    attributes:
+      label: Containment actions taken so far
+  - type: checkboxes
+    id: notifications
+    attributes:
+      label: Notification gates (per regime)
+      options:
+        - label: GDPR Art. 33 — 72h to supervisory authority (if EU/UK personal data)
+        - label: GDPR Art. 34 — without undue delay to data subjects
+        - label: Australia NDB — 30 days to OAIC
+        - label: WA MHMDA — without unreasonable delay
+        - label: FTC HBNR — 60 days
+        - label: Nepal IPA — per statute, consult counsel

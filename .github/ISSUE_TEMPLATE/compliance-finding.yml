@@ -1,0 +1,41 @@
+name: Compliance finding
+description: GDPR / Nepal IPA / state-US compliance gap or risk
+labels: ["compliance", "needs-review"]
+body:
+  - type: input
+    id: summary
+    attributes:
+      label: Summary
+    validations: { required: true }
+  - type: dropdown
+    id: regime
+    attributes:
+      label: Regime
+      multiple: true
+      options:
+        - GDPR / UK-GDPR
+        - Nepal IPA
+        - California CMIA / CCPA / CPRA
+        - Washington MHMDA
+        - Australia Privacy Act / APPs
+        - Canada PIPEDA
+        - FTC HBNR
+        - HIPAA-grade security (internal standard)
+    validations: { required: true }
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+    validations: { required: true }
+  - type: textarea
+    id: affected
+    attributes:
+      label: Affected systems / repos / vendors
+    validations: { required: true }
+  - type: textarea
+    id: docs
+    attributes:
+      label: Related ADR / policy / runbook
+      placeholder: |
+        - curuwa-planning-docs/docs/architecture/adrs/0016-compliance-regime.md
+        - curuwa-compliance/policies/...

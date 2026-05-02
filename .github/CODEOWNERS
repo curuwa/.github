@@ -1,0 +1,13 @@
+# Default org-level owner. Per-repo CODEOWNERS file overrides this.
+# Co-founder handle: TBD — add here once known.
+
+*       @torpedo88
+
+# High-sensitivity paths — always require founder review.
+/.github/                @torpedo88
+/.claude/                @torpedo88
+/.mcp.json               @torpedo88
+/SECURITY.md             @torpedo88
+/infra/                  @torpedo88
+/apps/api/src/lib/logger.ts            @torpedo88
+/apps/api/drizzle/migrations/          @torpedo88
