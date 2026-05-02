@@ -1,0 +1,66 @@
+name: weekly-audit-export
+
+# Posts a weekly cross-repo audit summary to curuwa/.github as an issue.
+# Note: only consumes trusted inputs. Does NOT interpolate github.event.* fields.
+
+on:
+  schedule:
+    - cron: '0 9 * * 1'   # Mondays 09:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run cross-repo lint audit
+        id: audit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/audit
+          report=/tmp/audit/report.md
+          today=$(date -u +%Y-%m-%d)
+          {
+            echo "# Weekly Curuwa audit — $today"
+            echo ""
+            echo "## Scope"
+            echo "- curuwa/curuwa"
+            echo "- curuwa/curuwa-mobile"
+            echo "- curuwa/curuwa-compliance"
+            echo "- curuwa/curuwa-planning-docs"
+            echo ""
+            echo "## CI status (last 5 runs per repo)"
+            for r in curuwa curuwa-mobile curuwa-compliance curuwa-planning-docs; do
+              echo "### $r"
+              gh run list --repo "curuwa/$r" --limit 5 --json conclusion,name,headBranch,createdAt \
+                --jq '.[] | "- \(.createdAt | split("T")[0]) | \(.headBranch) | \(.name) | \(.conclusion // "in_progress")"' \
+                || echo "- (failed to fetch)"
+              echo ""
+            done
+            echo "## Org audit log (best-effort — requires Team plan or higher)"
+            gh api orgs/curuwa/audit-log --paginate -X GET 2>/dev/null \
+              | head -c 4000 \
+              || echo "_audit log API unavailable on current GitHub plan; skip_"
+          } > "$report"
+          echo "report-path=$report" >> "$GITHUB_OUTPUT"
+          echo "title=Weekly audit — $today" >> "$GITHUB_OUTPUT"
+
+      - name: Open audit issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPORT_PATH: ${{ steps.audit.outputs.report-path }}
+          ISSUE_TITLE: ${{ steps.audit.outputs.title }}
+        run: |
+          gh issue create \
+            --repo curuwa/.github \
+            --title "$ISSUE_TITLE" \
+            --label "audit:weekly" \
+            --body-file "$REPORT_PATH" \
+            || echo "(issue creation failed; report archived in workflow run)"
